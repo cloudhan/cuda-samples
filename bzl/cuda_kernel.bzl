@@ -154,7 +154,7 @@ def cuda_sample_binary(
         sample_env = env,
         size = "medium",
         timeout = "moderate",
-        tags = ["gpu", "local"],
+        tags = ["gpu"],
     )
 
 
@@ -237,6 +237,9 @@ def _cuda_sample_test_impl(ctx):
 set -uo pipefail
 {env_block}
 BIN="{bin_path}"
+solib_dirs="$(find -L . -maxdepth 5 -type d -path '*/_solib_*/*' 2>/dev/null | tr '\n' ':')"
+export LD_LIBRARY_PATH="${{solib_dirs}}${{LD_LIBRARY_PATH:-}}"
+echo "[cuda_sample_test] uname=$(uname -m) bin=$BIN"
 out=$(mktemp)
 trap 'rm -f "$out"' EXIT
 "$BIN" {args_str} 2>&1 | tee "$out"
